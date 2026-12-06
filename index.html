@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F · 个人主页</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+  :root{
+    --bg:#08090b;
+    --panel:#0f1216;
+    --panel-2:#131820;
+    --line:rgba(255,255,255,.08);
+    --line-strong:rgba(255,255,255,.16);
+    --text:#e9eef4;
+    --muted:#8b97a5;
+    --accent:#c7ff4a;
+    --accent-2:#5ce1ff;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+
+  /* ===== 背景装饰 ===== */
+  .bg-grid{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(circle at 50% 20%,#000 0%,transparent 78%);
+    -webkit-mask-image:radial-gradient(circle at 50% 20%,#000 0%,transparent 78%);
+  }
+  .glow{position:fixed;border-radius:50%;filter:blur(120px);z-index:0;pointer-events:none;opacity:.5;}
+  .glow-a{width:520px;height:520px;background:rgba(199,255,74,.16);top:-180px;right:-120px;}
+  .glow-b{width:460px;height:460px;background:rgba(92,225,255,.12);bottom:-200px;left:-140px;}
+
+  /* ===== 导航 ===== */
+  .nav{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 32px;
+    background:rgba(8,9,11,.72);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:.06em;}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:pulse 2.4s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+  .nav-links{display:flex;gap:26px;font-size:14px;color:var(--muted);font-family:"JetBrains Mono",monospace;}
+  .nav-links a{position:relative;transition:color .2s;}
+  .nav-links a:hover{color:var(--accent);}
+  .nav-links a::after{
+    content:"";position:absolute;left:0;bottom:-6px;width:0;height:1px;background:var(--accent);transition:width .25s;
+  }
+  .nav-links a:hover::after{width:100%;}
+
+  .wrap{position:relative;z-index:10;max-width:1120px;margin:0 auto;padding:0 32px;}
+
+  /* ===== Hero ===== */
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;padding:96px 0 88px;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.22em;
+    color:var(--muted);text-transform:uppercase;
+    border:1px solid var(--line);border-radius:999px;padding:7px 14px;margin-bottom:26px;
+  }
+  .eyebrow span.tag{color:var(--accent);}
+  h1.name{
+    font-size:clamp(72px,12vw,148px);line-height:.86;font-weight:900;letter-spacing:-.04em;
+    background:linear-gradient(160deg,#ffffff 20%,#c7ff4a 65%,#5ce1ff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:22px;
+  }
+  .tagline{font-size:19px;color:#c3ccd7;max-width:30em;margin-bottom:14px;}
+  .tagline em{font-style:normal;color:var(--accent);border-bottom:1px dashed rgba(199,255,74,.45);}
+  .sub{font-size:14px;color:var(--muted);margin-bottom:34px;}
+  .cta-row{display:flex;flex-wrap:wrap;gap:14px;}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:13px 24px;border-radius:999px;font-size:15px;font-weight:500;
+    border:1px solid var(--line-strong);background:transparent;color:var(--text);
+    cursor:pointer;transition:transform .18s,background .2s,border-color .2s,color .2s;
+    font-family:inherit;
+  }
+  .btn:hover{transform:translateY(-2px);border-color:var(--accent);color:var(--accent);}
+  .btn-solid{background:var(--accent);color:#0a0c07;border-color:var(--accent);font-weight:700;box-shadow:0 8px 30px rgba(199,255,74,.22);}
+  .btn-solid:hover{background:#d7ff72;color:#0a0c07;transform:translateY(-2px);}
+
+  /* ===== 证件卡 ===== */
+  .idcard{
+    position:relative;border:1px solid var(--line-strong);border-radius:24px;overflow:hidden;
+    background:
+      radial-gradient(120% 100% at 0% 0%,rgba(199,255,74,.10),transparent 55%),
+      linear-gradient(180deg,var(--panel-2),var(--panel));
+    padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.55);
+    transform:rotate(-1.5deg);transition:transform .35s;
+  }
+  .idcard:hover{transform:rotate(0deg) translateY(-4px);}
+  .idcard::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px);
+    opacity:.6;
+  }
+  .idhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+  .idhead span{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;}
+  .live{display:flex;align-items:center;gap:6px;color:var(--accent);}
+  .live i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.6s infinite;}
+  .idbody{display:flex;align-items:center;gap:20px;margin-bottom:22px;}
+  .avatar{
+    width:84px;height:84px;flex:0 0 84px;border-radius:18px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:44px;font-weight:900;color:#0a0c07;
+    background:linear-gradient(140deg,var(--accent),var(--accent-2));
+    box-shadow:0 10px 26px rgba(199,255,74,.25);
+  }
+  .idmeta{display:flex;flex-direction:column;gap:4px;}
+  .idmeta b{font-size:22px;letter-spacing:.02em;}
+  .idmeta small{font-size:12px;color:var(--muted);font-family:"JetBrains Mono",monospace;}
+  .rows{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:18px;}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:16px;}
+  .row span.k{font-size:13px;color:var(--muted);}
+  .row span.v{font-size:14px;color:#dfe6ee;font-weight:500;}
+  .row span.v.secret{
+    font-family:"JetBrains Mono",monospace;font-size:12.5px;
+    color:var(--accent);background:rgba(199,255,74,.08);
+    border:1px solid rgba(199,255,74,.22);border-radius:6px;padding:2px 8px;
+  }
+  .stamp{
+    position:absolute;right:-10px;bottom:12px;transform:rotate(-12deg);
+    font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.24em;
+    color:rgba(199,255,74,.55);border:1px solid rgba(199,255,74,.35);
+    border-radius:4px;padding:3px 8px;
+  }
+
+  /* ===== 分区标题 ===== */
+  .sec{padding:76px 0;border-top:1px solid var(--line);}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:36px;}
+  .sec-head h2{font-size:clamp(26px,3.6vw,38px);font-weight:800;letter-spacing:-.01em;}
+  .sec-head h2 i{font-style:normal;color:var(--accent);}
+  .sec-head p{font-size:13px;color:var(--muted);font-family:"JetBrains Mono",monospace;letter-spacing:.08em;}
+
+  /* ===== 档案网格 ===== */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .card{
+    border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px 24px;
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+    transition:border-color .25s,transform .25s,background .25s;
+  }
+  .card:hover{border-color:rgba(199,255,74,.45);transform:translateY(-4px);background:linear-gradient(180deg,rgba(199,255,74,.07),rgba(255,255,255,.012));}
+  .card .label{display:block;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:12px;}
+  .card .value{display:block;font-size:19px;font-weight:700;letter-spacing:.02em;}
+  .card .value.no{color:#dfe6ee;}
+  .mail{color:var(--accent);text-decoration:none;font-size:15.5px;letter-spacing:0;border-bottom:1px dashed rgba(199,255,74,.45);padding-bottom:1px;transition:opacity .2s;}
+  .mail:hover{opacity:.75;}
+  .card .hint{display:block;font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .shake{animation:shake .4s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  /* ===== 能力条 ===== */
+  .skill-list{display:flex;flex-direction:column;gap:22px;}
+  .skill{display:flex;flex-direction:column;gap:9px;}
+  .skill-top{display:flex;align-items:center;justify-content:space-between;}
+  .skill-top .n{font-size:15px;font-weight:600;}
+  .skill-top .p{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--accent);}
+  .track{height:8px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;}
+  .fill{
+    height:100%;border-radius:999px;
+    background:repeating-linear-gradient(115deg,rgba(199,255,74,.85) 0 10px,rgba(92,225,255,.55) 10px 20px);
+    width:62%;animation:slide 2.6s linear infinite;
+  }
+  @keyframes slide{from{background-position:0 0}to{background-position:40px 0}}
+  .fill.locked{background:repeating-linear-gradient(115deg,rgba(139,151,165,.35) 0 10px,transparent 10px 20px);}
+
+  /* ===== 提问区 ===== */
+  .askbox{
+    border:1px solid var(--line-strong);border-radius:24px;padding:34px;
+    background:radial-gradient(120% 120% at 100% 0%,rgba(92,225,255,.08),transparent 55%),linear-gradient(180deg,var(--panel-2),var(--panel));
+  }
+  .askbox h3{font-size:21px;font-weight:700;margin-bottom:8px;}
+  .askbox p.desc{font-size:14px;color:var(--muted);margin-bottom:22px;}
+  .ask-form{display:flex;gap:12px;flex-wrap:wrap;}
+  .ask-form input{
+    flex:1 1 240px;min-width:0;
+    background:rgba(0,0,0,.35);border:1px solid var(--line-strong);border-radius:999px;
+    padding:14px 22px;color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:border-color .2s;
+  }
+  .ask-form input::placeholder{color:#5f6a76;}
+  .ask-form input:focus{border-color:var(--accent);}
+  .mail-hint{font-size:12.5px;color:var(--muted);margin-top:14px;}
+  .mail-hint a.mail{font-size:12.5px;}
+  .answer{
+    margin-top:22px;min-height:52px;display:flex;align-items:center;gap:12px;
+    border:1px dashed rgba(255,255,255,.14);border-radius:14px;padding:14px 20px;
+    font-size:16px;color:#dfe6ee;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;
+  }
+  .answer.show{opacity:1;transform:translateY(0);}
+  .answer .who{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;color:var(--accent);}
+  .answer .txt{flex:1;min-width:0;}
+
+  /* ===== 找到我 ===== */
+  .links{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .linkcard{
+    position:relative;display:flex;flex-direction:column;
+    border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+    transition:border-color .25s,transform .25s,background .25s;
+  }
+  .linkcard:hover{border-color:rgba(199,255,74,.45);transform:translateY(-4px);background:linear-gradient(180deg,rgba(199,255,74,.07),rgba(255,255,255,.012));}
+  .linkcard .ico{display:block;font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.2em;color:var(--muted);margin-bottom:14px;}
+  .linkcard .lt{display:block;font-size:12.5px;color:var(--muted);margin-bottom:2px;}
+  .linkcard .lv{display:block;font-size:18px;font-weight:700;color:#e9eef4;word-break:break-all;}
+  .linkcard .arrow{position:absolute;right:20px;top:18px;color:var(--muted);font-size:14px;transition:color .2s,transform .2s;}
+  .linkcard:hover .arrow{color:var(--accent);transform:translate(2px,-2px);}
+
+  /* ===== 页脚 ===== */
+  footer{border-top:1px solid var(--line);padding:34px 0 46px;}
+  .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;font-size:13px;color:var(--muted);}
+  .foot .mono{font-family:"JetBrains Mono",monospace;letter-spacing:.08em;}
+
+  /* ===== 提示条 ===== */
+  .toast{
+    position:fixed;left:50%;bottom:36px;transform:translate(-50%,20px);
+    background:var(--accent);color:#0a0c07;font-weight:700;font-size:14px;
+    padding:11px 22px;border-radius:999px;box-shadow:0 10px 30px rgba(199,255,74,.3);
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  /* ===== 提问记录 ===== */
+  .qhead{display:flex;align-items:center;justify-content:space-between;margin:30px 0 14px;padding-top:22px;border-top:1px solid var(--line);}
+  .qhead span.t{font-size:14px;font-weight:600;}
+  .qhead span.c{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);}
+  .qlist{display:flex;flex-direction:column;gap:10px;}
+  .qitem{border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:rgba(255,255,255,.025);}
+  .qitem .qline{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;}
+  .qitem .qt{font-size:14.5px;flex:1;min-width:0;word-break:break-word;color:#e2e9f1;}
+  .qitem .stat{flex:0 0 auto;font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.1em;padding:2px 9px;border-radius:999px;border:1px solid var(--line-strong);color:var(--muted);}
+  .qitem .stat.done{color:var(--accent);border-color:rgba(199,255,74,.4);background:rgba(199,255,74,.08);}
+  .qitem .qmeta{display:block;font-family:"JetBrains Mono",monospace;font-size:11px;color:#5f6a76;margin-top:6px;}
+  .qitem .reply{display:flex;gap:10px;margin-top:12px;}
+  .qitem .reply input{flex:1 1 auto;min-width:0;background:rgba(0,0,0,.35);border:1px solid var(--line-strong);border-radius:8px;padding:9px 13px;color:var(--text);font-size:13.5px;font-family:inherit;outline:none;transition:border-color .2s;}
+  .qitem .reply input:focus{border-color:var(--accent);}
+  .qitem .reply button{flex:0 0 auto;padding:9px 18px;border-radius:8px;border:1px solid rgba(199,255,74,.5);background:rgba(199,255,74,.12);color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s,color .2s;}
+  .qitem .reply button:hover{background:var(--accent);color:#0a0c07;}
+  .qitem .ans{display:block;margin-top:12px;padding-left:13px;border-left:2px solid rgba(199,255,74,.45);font-size:14px;color:#cfd8e2;word-break:break-word;}
+  .qitem .ans b{color:var(--accent);font-weight:600;margin-right:4px;}
+  .empty{font-size:13.5px;color:var(--muted);padding:18px 2px;}
+
+  /* ===== 作者空间 ===== */
+  .hidden{display:none !important;}
+  .space{padding:58px 0 80px;}
+  .space-top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:10px;flex-wrap:wrap;}
+  .space-top h1{font-size:clamp(30px,4.6vw,46px);font-weight:900;letter-spacing:-.02em;}
+  .space-top h1 span{color:var(--accent);}
+  .badge{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--accent);border:1px solid rgba(199,255,74,.35);background:rgba(199,255,74,.07);border-radius:6px;padding:6px 11px;}
+  .space-note{font-size:13.5px;color:var(--muted);margin-bottom:28px;}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:34px;}
+  .stat-card{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));}
+  .stat-card span.n{display:block;font-family:"JetBrains Mono",monospace;font-size:30px;font-weight:700;color:var(--accent);line-height:1.1;}
+  .stat-card span.l{display:block;font-size:12px;color:var(--muted);margin-top:6px;letter-spacing:.06em;}
+  .toolbar{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap;align-items:center;}
+  .sign{cursor:pointer;user-select:none;-webkit-user-select:none;transition:color .2s;}
+  .sign:hover{color:#c3ccd7;}
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;gap:44px;padding:64px 0 60px;}
+    .idcard{transform:none;max-width:520px;}
+    .grid{grid-template-columns:1fr 1fr;}
+    .links{grid-template-columns:1fr;}
+    .nav{padding:14px 20px;}
+    .wrap{padding:0 20px;}
+    .sec-head{flex-direction:column;align-items:flex-start;gap:8px;}
+  }
+  @media (max-width:560px){
+    .grid{grid-template-columns:1fr;}
+    .idbody{flex-direction:column;align-items:flex-start;}
+    .nav-links{gap:16px;font-size:12.5px;}
+    .askbox{padding:24px;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="glow glow-a"></div>
+<div class="glow glow-b"></div>
+
+<!-- ===== 导航 ===== -->
+<header class="nav">
+  <a class="brand" href="#top"><span class="dot"></span><span>F</span></a>
+  <nav class="nav-links">
+    <a href="#about">档案</a>
+    <a href="#skills">能力</a>
+    <a href="#ask">提问</a>
+    <a href="#find">联系</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="wrap">
+
+    <!-- ===== 首屏 ===== -->
+    <section class="hero">
+      <div class="hero-left">
+        <div class="eyebrow"><span class="tag">●</span><span>personal page / 2026</span></div>
+        <h1 class="name">F</h1>
+        <p class="tagline">一个名字只有一个字母的人。<br>剩下的，<em>我不告诉你</em>。</p>
+        <p class="sub">部分字段已解密：年龄、城市、学校、邮箱。姓名？还是我不告诉你。</p>
+        <div class="cta-row">
+          <a class="btn btn-solid" href="#ask">随便问点什么</a>
+          <button class="btn" id="btnSecret" type="button">我不告诉你</button>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="idcard">
+          <div class="idhead">
+            <span>identity card</span>
+            <span class="live"><i></i>保密中</span>
+          </div>
+          <div class="idbody">
+            <div class="avatar">F</div>
+            <div class="idmeta">
+              <b>F</b>
+              <small>ID · 0x4A?</small>
+            </div>
+          </div>
+          <div class="rows">
+            <div class="row"><span class="k">年龄</span><span class="v">＜114514</span></div>
+            <div class="row"><span class="k">所在城市</span><span class="v">地球村</span></div>
+            <div class="row"><span class="k">就读学校</span><span class="v">阿巴阿巴</span></div>
+          </div>
+          <div class="stamp">CLASSIFIED</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 档案 ===== -->
+    <section class="sec" id="about">
+      <div class="sec-head">
+        <h2>身份<i>档案</i></h2>
+        <p>// 8 fields · 8 blanks</p>
+      </div>
+      <div class="grid">
+        <div class="card"><span class="label">age</span><span class="value no">＜114514</span><span class="hint">很精确的一个数</span></div>
+        <div class="card"><span class="label">city</span><span class="value no">地球村</span><span class="hint">整个地球都算</span></div>
+        <div class="card"><span class="label">school</span><span class="value no">阿巴阿巴</span><span class="hint">校名就是这么念的</span></div>
+        <div class="card"><span class="label">hobby</span><span class="value no secret">我不告诉你</span><span class="hint">挺多的</span></div>
+        <div class="card"><span class="label">contact</span><span class="value no"><a class="mail" id="mailCard" href="mailto:bdfu2024@qq.com">bdfu2024@qq.com</a></span><span class="hint">随时能写，回不回看心情</span></div>
+        <div class="card"><span class="label">mbti</span><span class="value no secret">我不告诉你</span><span class="hint">测了也不说</span></div>
+        <div class="card"><span class="label">dream</span><span class="value no secret">我不告诉你</span><span class="hint">说出来就不灵了</span></div>
+        <div class="card"><span class="label">status</span><span class="value">在线</span><span class="hint">但消息不一定回</span></div>
+      </div>
+    </section>
+
+    <!-- ===== 能力 ===== -->
+    <section class="sec" id="skills">
+      <div class="sec-head">
+        <h2>技能<i>面板</i></h2>
+        <p>// values hidden by owner</p>
+      </div>
+      <div class="skill-list">
+        <div class="skill">
+          <div class="skill-top"><span class="n">打游戏</span><span class="p">?? %</span></div>
+          <div class="track"><div class="fill"></div></div>
+        </div>
+        <div class="skill">
+          <div class="skill-top"><span class="n">写代码</span><span class="p">?? %</span></div>
+          <div class="track"><div class="fill"></div></div>
+        </div>
+        <div class="skill">
+          <div class="skill-top"><span class="n">熬夜晚睡</span><span class="p">99 %</span></div>
+          <div class="track"><div class="fill"></div></div>
+        </div>
+        <div class="skill">
+          <div class="skill-top"><span class="n">回答问题</span><span class="p">0 %</span></div>
+          <div class="track"><div class="fill locked"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 提问 ===== -->
+    <section class="sec" id="ask">
+      <div class="askbox">
+        <h3>有什么想问的？</h3>
+        <p class="desc">随便问，问题会被记下来，答不答看我心情。</p>
+        <div class="ask-form">
+          <input id="q" type="text" placeholder="例如：你叫什么名字？" autocomplete="off" maxlength="200">
+          <button class="btn btn-solid" id="askBtn" type="button">提问</button>
+          <button class="btn" id="mailBtn" type="button">发到邮箱</button>
+        </div>
+        <p class="mail-hint">想让我一定看到？直接写 <a class="mail" href="mailto:bdfu2024@qq.com">bdfu2024@qq.com</a></p>
+        <div class="answer" id="answer"><span class="who">F</span><span class="txt" id="answerText"></span></div>
+
+        <div class="qhead"><span class="t">提问记录</span><span class="c" id="publicCount">0 条</span></div>
+        <div class="qlist" id="publicList"><p class="empty">还没有人提问。第一个可以是你。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 找到我 ===== -->
+    <section class="sec" id="find">
+      <div class="sec-head">
+        <h2>找到<i>我</i></h2>
+        <p>// 3 channels</p>
+      </div>
+      <div class="links">
+        <a class="linkcard" href="https://github.com/woaicaodong" target="_blank" rel="noopener noreferrer">
+          <span class="ico">SOURCE CODE</span>
+          <span class="lt">GitHub</span>
+          <span class="lv">woaicaodong</span>
+          <span class="arrow">↗</span>
+        </a>
+        <a class="linkcard" href="https://wpa.qq.com/msgrd?v=3&amp;uin=3819447936&amp;site=qq&amp;menu=yes" target="_blank" rel="noopener noreferrer">
+          <span class="ico">INSTANT MSG</span>
+          <span class="lt">QQ</span>
+          <span class="lv">3819447936</span>
+          <span class="arrow">↗</span>
+        </a>
+        <a class="linkcard" href="mailto:bdfu2024@qq.com">
+          <span class="ico">E-MAIL</span>
+          <span class="lt">邮箱</span>
+          <span class="lv">bdfu2024@qq.com</span>
+          <span class="arrow">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <div class="foot">
+        <span class="mono sign" id="sign" title="">© 2026 F · ALL INFORMATION CLASSIFIED</span>
+        <span>GitHub <a class="mail" href="https://github.com/woaicaodong" target="_blank" rel="noopener noreferrer">woaicaodong</a> · QQ 3819447936</span>
+      </div>
+    </footer>
+  </div>
+</main>
+
+<!-- ===== 视图：作者空间 ===== -->
+<section class="space hidden" id="spaceView">
+  <div class="wrap">
+    <div class="space-top">
+      <h1>作者<span>空间</span></h1>
+      <span class="badge">AUTHOR ONLY</span>
+    </div>
+    <p class="space-note">连点页脚署名五下才进得来。提问都堆在这儿，回答也在这儿写。</p>
+
+    <div class="stats">
+      <div class="stat-card"><span class="n" id="sTotal">0</span><span class="l">总提问</span></div>
+      <div class="stat-card"><span class="n" id="sDone">0</span><span class="l">已回答</span></div>
+      <div class="stat-card"><span class="n" id="sWait">0</span><span class="l">待回答</span></div>
+    </div>
+
+    <div class="qhead"><span class="t">收件箱</span><span class="c">// inbox</span></div>
+    <div class="qlist" id="inboxList"><p class="empty">还没有人提问。</p></div>
+
+    <div class="toolbar">
+      <a class="btn" href="#top">返回主页</a>
+      <button class="btn" id="clearBtn" type="button">清空记录</button>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast">别问了。</div>
+
+<script>
+  /* ===== 提示条 ===== */
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1600);
+  }
+
+  /* ===== 点任何「我不告诉你」都抖一下 ===== */
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('.secret');
+    if(t){
+      t.classList.remove('shake');
+      void t.offsetWidth;
+      t.classList.add('shake');
+      toast('这个也不告诉你。');
+    }
+  });
+
+  document.getElementById('btnSecret').addEventListener('click', function(){
+    toast('我不告诉你。');
+  });
+
+  /* ===== 提问数据：存在本机浏览器 ===== */
+  var KEY = 'f_page_qa_v1';
+  function loadQa(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function saveQa(list){
+    try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch(e){ toast('这台浏览器不让存，记录没保住。'); }
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function fmt(t){
+    var d = new Date(t);
+    var p = function(n){ return n < 10 ? '0' + n : '' + n; };
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  /* ===== 主页：提问记录 ===== */
+  var publicList = document.getElementById('publicList');
+  var publicCount = document.getElementById('publicCount');
+
+  function renderPublic(){
+    var list = loadQa();
+    publicCount.textContent = list.length + ' 条';
+    if(!list.length){
+      publicList.innerHTML = '<p class="empty">还没有人提问。第一个可以是你。</p>';
+      return;
+    }
+    publicList.innerHTML = list.map(function(it){
+      var stat = it.a ? '<span class="stat done">已回答</span>' : '<span class="stat">待回答</span>';
+      var ans = it.a ? '<span class="ans"><b>F：</b>' + esc(it.a) + '</span>' : '';
+      return '<div class="qitem">' +
+        '<div class="qline"><span class="qt">' + esc(it.q) + '</span>' + stat + '</div>' +
+        '<span class="qmeta">' + fmt(it.t) + '</span>' + ans +
+      '</div>';
+    }).join('');
+  }
+
+  /* ===== 作者空间：收件箱 ===== */
+  var inbox = document.getElementById('inboxList');
+  var sTotal = document.getElementById('sTotal');
+  var sDone = document.getElementById('sDone');
+  var sWait = document.getElementById('sWait');
+
+  function renderInbox(){
+    var list = loadQa();
+    var done = list.filter(function(i){ return i.a && i.a.length; }).length;
+    sTotal.textContent = list.length;
+    sDone.textContent = done;
+    sWait.textContent = list.length - done;
+    if(!list.length){
+      inbox.innerHTML = '<p class="empty">还没有人提问。</p>';
+      return;
+    }
+    inbox.innerHTML = list.map(function(it){
+      var stat = it.a ? '<span class="stat done">已回答</span>' : '<span class="stat">待回答</span>';
+      var ans = it.a ? '<span class="ans"><b>你：</b>' + esc(it.a) + '</span>' : '';
+      return '<div class="qitem" data-id="' + esc(it.id) + '">' +
+        '<div class="qline"><span class="qt">' + esc(it.q) + '</span>' + stat + '</div>' +
+        '<span class="qmeta">' + fmt(it.t) + '</span>' + ans +
+        '<div class="reply"><input type="text" class="replyInput" value="' + esc(it.a || '') + '" placeholder="写你的回答…" autocomplete="off" maxlength="300">' +
+        '<button type="button" class="replyBtn">' + (it.a ? '保存' : '回复') + '</button></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  inbox.addEventListener('click', function(e){
+    var btn = e.target.closest('.replyBtn');
+    if(!btn) return;
+    var item = btn.closest('.qitem');
+    var id = item.getAttribute('data-id');
+    var val = item.querySelector('.replyInput').value.trim();
+    if(!val){ toast('空着不算回答。'); return; }
+    var list = loadQa();
+    for(var i = 0; i < list.length; i++){
+      if(list[i].id === id){ list[i].a = val; break; }
+    }
+    saveQa(list);
+    renderInbox();
+    renderPublic();
+    toast('已回复。');
+  });
+
+  inbox.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && e.target.classList && e.target.classList.contains('replyInput')){
+      e.preventDefault();
+      var b = e.target.parentNode.querySelector('.replyBtn');
+      if(b) b.click();
+    }
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    if(!loadQa().length){ toast('本来就是空的。'); return; }
+    saveQa([]);
+    renderInbox();
+    renderPublic();
+    toast('记录已清空。');
+  });
+
+  /* ===== 路由：主页 / 作者空间 ===== */
+  var mainEl = document.getElementById('top');
+  var spaceEl = document.getElementById('spaceView');
+
+  function route(){
+    if(location.hash === '#space'){
+      mainEl.classList.add('hidden');
+      spaceEl.classList.remove('hidden');
+      renderInbox();
+      window.scrollTo(0, 0);
+    }else{
+      spaceEl.classList.add('hidden');
+      mainEl.classList.remove('hidden');
+    }
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ===== 署名连点五下 ===== */
+  var signEl = document.getElementById('sign');
+  var signCount = 0;
+  var signTimer = null;
+  signEl.addEventListener('click', function(){
+    signCount++;
+    clearTimeout(signTimer);
+    signTimer = setTimeout(function(){ signCount = 0; }, 2500);
+    if(signCount === 3){ toast('这个不能点。'); return; }
+    if(signCount >= 5){
+      signCount = 0;
+      clearTimeout(signTimer);
+      location.hash = '#space';
+    }
+  });
+
+  /* ===== 提问 ===== */
+  var replies = [
+    '我不告诉你。',
+    '这个也不告诉你。',
+    '问得很好，下次别问了。',
+    '无可奉告。',
+    '嗯……不告诉你。',
+    '答案在我这儿，但我不给。',
+    '你猜？猜对了也不告诉你。',
+    '保密协议签一下，然后我还是不告诉你。'
+  ];
+  var answerEl = document.getElementById('answer');
+  var answerText = document.getElementById('answerText');
+  var inputEl = document.getElementById('q');
+  var lastIdx = -1;
+
+  var MAIL = 'bdfu2024@qq.com';
+
+  function record(){
+    var q = inputEl.value.trim();
+    if(!q){ toast('先写点什么。'); inputEl.focus(); return ''; }
+    var list = loadQa();
+    list.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      q: q,
+      t: Date.now(),
+      a: ''
+    });
+    saveQa(list);
+    renderPublic();
+    return q;
+  }
+
+  function ask(){
+    var q = record();
+    if(!q) return;
+    inputEl.value = '';
+
+    var i;
+    do { i = Math.floor(Math.random() * replies.length); } while (i === lastIdx && replies.length > 1);
+    lastIdx = i;
+
+    answerEl.classList.remove('show');
+    setTimeout(function(){
+      answerText.textContent = '问题记下了 —— ' + replies[i];
+      answerEl.classList.add('show');
+    }, 120);
+  }
+
+  function mailAsk(){
+    var q = record();
+    if(!q) return;
+    inputEl.value = '';
+    var href = 'mailto:' + MAIL +
+      '?subject=' + encodeURIComponent('网站提问 · F') +
+      '&body=' + encodeURIComponent('我的问题：\n' + q + '\n\n—— 来自 F 的个人主页');
+    var a = document.createElement('a');
+    a.href = href;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    toast('邮件已打开，点发送我就收到了。');
+  }
+
+  document.getElementById('askBtn').addEventListener('click', ask);
+  document.getElementById('mailBtn').addEventListener('click', mailAsk);
+  inputEl.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ ask(); }
+  });
+
+  route();
+  renderPublic();
+</script>
+</body>
+</html>
