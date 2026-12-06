@@ -208,6 +208,60 @@
   .answer .who{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;color:var(--accent);}
   .answer .txt{flex:1;min-width:0;}
 
+  /* ===== 我的游戏 ===== */
+  .games{display:grid;grid-template-columns:1fr;gap:16px;}
+  .game{
+    display:block;position:relative;overflow:hidden;
+    border:1px solid var(--line);border-radius:24px;
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+    transition:border-color .25s,transform .25s,box-shadow .25s;
+  }
+  .game:hover{border-color:rgba(199,255,74,.45);transform:translateY(-4px);box-shadow:0 24px 60px rgba(0,0,0,.45);}
+  .game-art{
+    position:relative;height:208px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    background:
+      radial-gradient(120% 140% at 18% 0%,rgba(199,255,74,.22),transparent 60%),
+      radial-gradient(110% 130% at 92% 100%,rgba(92,225,255,.20),transparent 55%),
+      #0b0e12;
+    border-bottom:1px solid var(--line);
+  }
+  .game-art::before{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+    background-size:36px 36px;
+    mask-image:radial-gradient(circle at 50% 50%,#000,transparent 82%);
+    -webkit-mask-image:radial-gradient(circle at 50% 50%,#000,transparent 82%);
+  }
+  .game-art .tag{
+    position:absolute;left:22px;top:18px;
+    font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.22em;color:var(--accent);
+    border:1px solid rgba(199,255,74,.35);border-radius:4px;padding:3px 9px;
+  }
+  .game-art .mono-lg{
+    position:relative;font-family:"JetBrains Mono",monospace;font-weight:700;
+    font-size:clamp(38px,9vw,84px);letter-spacing:.14em;color:#fff;
+    text-shadow:0 0 44px rgba(199,255,74,.45);
+    transition:letter-spacing .4s;
+  }
+  .game:hover .game-art .mono-lg{letter-spacing:.2em;}
+  .game-info{display:flex;flex-direction:column;gap:8px;padding:20px 22px 24px;}
+  .game-top{display:flex;align-items:center;justify-content:space-between;gap:14px;}
+  .game-top .gname{font-size:20px;font-weight:800;letter-spacing:.05em;}
+  .game-top .go{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--accent);letter-spacing:.06em;}
+  .gdesc{font-size:14px;color:#c3ccd7;}
+  .gmeta{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:#5f6a76;letter-spacing:.03em;word-break:break-all;}
+  .game.alt:hover{border-color:rgba(92,225,255,.45);}
+  .game.alt .game-art{
+    background:
+      radial-gradient(120% 140% at 18% 0%,rgba(92,225,255,.22),transparent 60%),
+      radial-gradient(110% 130% at 92% 100%,rgba(199,255,74,.16),transparent 55%),
+      #0b0e12;
+  }
+  .game.alt .game-art .tag{color:var(--accent-2);border-color:rgba(92,225,255,.38);}
+  .game.alt .game-art .mono-lg{letter-spacing:.08em;text-shadow:0 0 44px rgba(92,225,255,.45);}
+  .game.alt:hover .game-art .mono-lg{letter-spacing:.14em;}
+  .game.alt .game-top .go{color:var(--accent-2);}
+
   /* ===== 找到我 ===== */
   .links{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
   .linkcard{
@@ -300,6 +354,8 @@
   <nav class="nav-links">
     <a href="#about">档案</a>
     <a href="#skills">能力</a>
+    <a href="#games">游戏</a>
+    <a href="#tools">工具</a>
     <a href="#ask">提问</a>
     <a href="#find">联系</a>
   </nav>
@@ -403,6 +459,48 @@
 
         <div class="qhead"><span class="t">提问记录</span><span class="c" id="publicCount">0 条</span></div>
         <div class="qlist" id="publicList"><p class="empty">还没有人提问。第一个可以是你。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 我的游戏 ===== -->
+    <section class="sec" id="games">
+      <div class="sec-head">
+        <h2>我的<i>游戏</i></h2>
+        <p>// press play</p>
+      </div>
+      <div class="games">
+        <a class="game" href="https://woaicaodong.github.io/EXFIL/" target="_blank" rel="noopener noreferrer">
+          <div class="game-art">
+            <span class="tag">WEB GAME</span>
+            <span class="mono-lg">EXFIL</span>
+          </div>
+          <div class="game-info">
+            <div class="game-top"><span class="gname">EXFIL</span><span class="go">进入游戏 ↗</span></div>
+            <span class="gdesc">用 AI 调了好久，一个星期没了。</span>
+            <span class="gmeta">woaicaodong.github.io/EXFIL</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== 我的工具 ===== -->
+    <section class="sec" id="tools">
+      <div class="sec-head">
+        <h2>我的<i>工具</i></h2>
+        <p>// small utilities</p>
+      </div>
+      <div class="games">
+        <a class="game alt" href="https://woaicaodong.github.io/one/" target="_blank" rel="noopener noreferrer">
+          <div class="game-art">
+            <span class="tag">TOOLS</span>
+            <span class="mono-lg">工具</span>
+          </div>
+          <div class="game-info">
+            <div class="game-top"><span class="gname">工具</span><span class="go">打开 ↗</span></div>
+            <span class="gdesc">自己攒的一些小工具，点开就能用。</span>
+            <span class="gmeta">woaicaodong.github.io/one</span>
+          </div>
+        </a>
       </div>
     </section>
 
